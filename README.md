@@ -1,2 +1,2 @@
-# SakesBrain_AI
+# SalesBrain_AI
 internship
