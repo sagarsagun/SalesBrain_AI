@@ -27,22 +27,22 @@ class ProposalNormalizer:
         
         # Proposer items
         # Real data uses full_name; legacy data may use proposer_name
-        proposer_name = proposer.get("full_name") or proposer.get("proposer_name") or proposer.get("name")
-        age = proposer.get("age")
-        gender = proposer.get("gender")
-        occupation = proposer.get("occupation")
-        annual_income = proposer.get("annual_income")
+        proposer_name = proposer.get("full_name") or proposer.get("proposer_name") or proposer.get("name") or payload.get("full_name") or payload.get("proposer_name") or payload.get("name")
+        age = proposer.get("age") or payload.get("age")
+        gender = proposer.get("gender") or payload.get("gender")
+        occupation = proposer.get("occupation") or payload.get("occupation")
+        annual_income = proposer.get("annual_income") or payload.get("annual_income")
 
         # Real data nests city/state inside proposer_details.contact
         # Legacy data may have city/state directly on proposer_details or an address dict
         contact = proposer.get("contact") or {}
         address = proposer.get("address") or {}
-        city = proposer.get("city") or contact.get("city") or address.get("city")
-        state = proposer.get("state") or contact.get("state") or address.get("state")
+        city = proposer.get("city") or contact.get("city") or address.get("city") or payload.get("city")
+        state = proposer.get("state") or contact.get("state") or address.get("state") or payload.get("state")
         
         # Policy items
-        sum_assured = policy.get("sum_assured")
-        plan_variation = policy.get("plan_variation")
+        sum_assured = policy.get("sum_assured") or payload.get("sum_assured")
+        plan_variation = policy.get("plan_variation") or payload.get("plan_variation")
         
         # Nominee relationship — real data uses nominee_details.relationship
         nominee_relationship = nominee.get("relationship") or nominee.get("nominee_relationship")

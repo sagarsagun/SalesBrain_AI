@@ -72,3 +72,24 @@ class ProposalCleaner:
                     contact["mobile"] = "REDACTED"
                 if "email" in contact:
                     contact["email"] = "REDACTED"
+            
+            if "annual_income" in proposer_details:
+                proposer_details["annual_income"] = "REDACTED"
+
+        nominee_details = payload.get("nominee_details")
+        if isinstance(nominee_details, dict):
+            if "name" in nominee_details:
+                nominee_details["name"] = "REDACTED"
+
+        health_declarations = payload.get("health_declarations")
+        if isinstance(health_declarations, dict):
+            for health_field in ["existing_diseases", "hospitalization_history", "hospitalization_last_3_years"]:
+                if health_field in health_declarations:
+                    val = health_declarations[health_field]
+                    if isinstance(val, list):
+                        health_declarations[health_field] = ["REDACTED" for _ in val]
+                    else:
+                        health_declarations[health_field] = "REDACTED"
+
+        if "chunk_text" in payload:
+            payload["chunk_text"] = "REDACTED"

@@ -31,3 +31,32 @@ class IngestEvent(BaseModel):
         Returns the model as a JSON serializable dictionary.
         """
         return self.model_dump(mode="json")
+
+
+class ProposalSchema(BaseModel):
+    proposal_id: str
+    insurer: Optional[str] = None
+    product_name: Optional[str] = None
+    proposal_type: Optional[str] = None
+    
+    model_config = {
+        "extra": "allow"
+    }
+
+
+class GenerateBriefRequest(BaseModel):
+    proposal_id: str
+
+
+class BriefContent(BaseModel):
+    prospect_summary: str
+    why_call_now: str
+    predicted_objection: str
+    counter_script: str
+    opening_line: str
+
+
+class GenerateBriefResponse(BaseModel):
+    proposal_id: str
+    call_decision: str
+    brief: BriefContent

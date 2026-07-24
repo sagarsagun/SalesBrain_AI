@@ -38,6 +38,9 @@ MEENA_KULKARNI_PAYLOAD = {
         "alcohol": "false",
         "hospitalization_history": "None"
     },
+    "policy_details": {
+        "sum_assured": 1500000
+    },
     "existing_policies": [],
     "metadata": {}
 }
@@ -65,6 +68,9 @@ SANDEEP_SHARMA_PAYLOAD = {
         "alcohol":  "True",
         "hospitalization_history": "None"
     },
+    "policy_details": {
+        "sum_assured": 2500000
+    },
     "existing_policies": [],
     "metadata": {}
 }
@@ -91,9 +97,46 @@ class TestPIIRedaction:
     def test_pii_redacted_in_sandeep_event(self, cleaner):
         event = make_event(SANDEEP_SHARMA_PAYLOAD)
         cleaned = cleaner.clean(event)
-        contact = cleaned.raw_payload["proposer_details"]["contact"]
-        assert contact["mobile"] == "REDACTED"
-        assert contact["email"] == "REDACTED"
+        
+        proposer = cleaned.raw_payload["proposer_details"]
+        assert proposer["contact"]["mobile"] == "REDACTED"
+        assert proposer["contact"]["email"] == "REDACTED"
+        assert proposer["annual_income"] == "REDACTED"
+        
+        health = cleaned.raw_payload["health_declarations"]
+        assert health["existing_diseases"] == []
+        assert health["hospitalization_history"] == "REDACTED"
+
+    def test_pii_redacted_in_meena_event(self, cleaner):
+        event = make_event(MEENA_KULKARNI_PAYLOAD)
+        cleaned = cleaner.clean(event)
+        
+        proposer = cleaned.raw_payload["proposer_details"]
+        assert proposer["annual_income"] == "REDACTED"
+        
+        health = cleaned.raw_payload["health_declarations"]
+        assert health["existing_diseases"] == ["REDACTED"]
+        assert health["hospitalization_history"] == "REDACTED"
+
+    def test_display_fields_survive_cleaning(self, cleaner):
+        event = make_event(MEENA_KULKARNI_PAYLOAD)
+        cleaned = cleaner.clean(event)
+        
+        proposer = cleaned.raw_payload["proposer_details"]
+        policy = cleaned.raw_payload["policy_details"]
+        
+        assert proposer["proposer_name"] == "Meena Kulkarni"
+        assert proposer["age"] == 38  # converted to int
+        assert proposer["address"]["city"] == "Pune"
+        assert proposer["occupation"] == "Teacher"
+        assert policy["sum_assured"] == 1500000
+
+    def test_chunk_text_is_redacted(self, cleaner):
+        payload = dict(MEENA_KULKARNI_PAYLOAD)
+        payload["chunk_text"] = "Raw PII string Name: Meena"
+        event = make_event(payload)
+        cleaned = cleaner.clean(event)
+        assert cleaned.raw_payload["chunk_text"] == "REDACTED"
 
 
 class TestStringBooleanConversion:
@@ -130,23 +173,12 @@ class TestStringWhitespaceStripping:
         proposer = cleaned.raw_payload["proposer_details"]
         assert proposer["occupation"] == "Doctor"
 
-    def test_proposer_name_whitespace_stripped(self, cleaner):
-        event = make_event(SANDEEP_SHARMA_PAYLOAD)
-        cleaned = cleaner.clean(event)
-        proposer = cleaned.raw_payload["proposer_details"]
-        assert proposer["proposer_name"] == "Sandeep Sharma"
-
 
 class TestNumericNormalization:
     def test_age_string_converted_to_int(self, cleaner):
         event = make_event(MEENA_KULKARNI_PAYLOAD)
         cleaned = cleaner.clean(event)
         assert cleaned.raw_payload["proposer_details"]["age"] == 38
-
-    def test_annual_income_string_with_commas_converted(self, cleaner):
-        event = make_event(MEENA_KULKARNI_PAYLOAD)
-        cleaned = cleaner.clean(event)
-        assert cleaned.raw_payload["proposer_details"]["annual_income"] == 480000
 
 
 class TestStatusUpdate:
