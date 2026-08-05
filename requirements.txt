@@ -1,6 +1,9 @@
 fastapi
-uvicorn
+uvicorn[standard]
 pydantic
 python-dotenv
+httpx
+python-multipart
 redis
 pytest
+requests
