@@ -23,7 +23,8 @@ def test_upload_proposal_single():
         "proposal_id": "PRP-TEST-001",
         "insurer": "HDFC Life",
         "product_name": "Click 2 Protect Life",
-        "proposal_type": "life"
+        "proposal_type": "life",
+        "proposer_details": {"full_name": "Test User", "age": 30}
     }
     
     # Upload as a JSON file
@@ -52,13 +53,15 @@ def test_upload_proposal_list():
             "proposal_id": "PRP-TEST-002",
             "insurer": "Star Health",
             "product_name": "Comprehensive Health Plan",
-            "proposal_type": "health"
+            "proposal_type": "health",
+            "proposer_details": {"full_name": "Test User", "age": 30}
         },
         {
             "proposal_id": "PRP-TEST-003",
             "insurer": "HDFC Life",
             "product_name": "Click 2 Protect Life",
-            "proposal_type": "life"
+            "proposal_type": "life",
+            "proposer_details": {"full_name": "Test User", "age": 30}
         }
     ]
     
@@ -130,7 +133,7 @@ def test_run_pipeline_not_found():
             "proposal_id": "PRP-TEST-001"
         }
     }
-    response = client.post("/run-pipeline?proposal_id=PRP-TEST-NOT-FOUND")
+    response = client.post("/run-pipeline", json={"proposal_id": "PRP-TEST-NOT-FOUND"})
     assert response.status_code == 404
     assert response.json()["detail"] == "Proposal not found"
 
@@ -157,7 +160,7 @@ def test_run_pipeline_single():
     }
 
     # Run for PRP-HIGH
-    response = client.post("/run-pipeline?proposal_id=PRP-HIGH")
+    response = client.post("/run-pipeline", json={"proposal_id": "PRP-HIGH"})
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "pipeline_complete"

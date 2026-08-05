@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Dict
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Body
 from fastapi.responses import JSONResponse
 
 import asyncio
@@ -215,12 +215,14 @@ def run_pipeline_no_redis(raw_proposals: list[dict]) -> list[dict]:
 
 
 @app.post("/run-pipeline", tags=["Pipeline"])
-async def run_pipeline(proposal_id: str | None = None):
+async def run_pipeline(payload: dict = Body(default={})):
     """
     Run the cleaning & normalization pipeline on a specific proposal or all
     proposals currently stored in memory.
     """
+    proposal_id = payload.get("proposal_id")
     if proposal_id is not None:
+
         if proposal_id not in proposal_store:
             raise HTTPException(status_code=404, detail="Proposal not found")
         stored_event = proposal_store[proposal_id]

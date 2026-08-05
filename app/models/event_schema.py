@@ -33,11 +33,20 @@ class IngestEvent(BaseModel):
         return self.model_dump(mode="json")
 
 
+class ProposerDetailsSchema(BaseModel):
+    age: int
+    
+    model_config = {
+        "extra": "allow"
+    }
+
+
 class ProposalSchema(BaseModel):
     proposal_id: str
-    insurer: Optional[str] = None
+    insurer: str
     product_name: Optional[str] = None
-    proposal_type: Optional[str] = None
+    proposal_type: str
+    proposer_details: ProposerDetailsSchema
     
     model_config = {
         "extra": "allow"
