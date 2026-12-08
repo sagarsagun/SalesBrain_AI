@@ -102,7 +102,7 @@ cp .env.example .env                              # Windows: copy .env.example .
 uvicorn app.api:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Run tests with `pytest` (83 passed, 1 skipped). Never commit your `.env` file.
+Run tests with `pytest` (83 passed, 1 skipped).
 
 ## Engineering Highlights
 
