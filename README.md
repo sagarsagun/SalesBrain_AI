@@ -73,7 +73,7 @@ Opening line: "Hi, I'm calling about the term plan you recently looked at. Is th
 ## Project Structure
 
 ```text
-salesbrain-ingestion/
+SalesBrain_AI/
 ├── app/
 │   ├── api.py                  # FastAPI routes
 │   ├── main.py                 # Ingestion script (Redis publisher)
